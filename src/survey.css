@@ -64,6 +64,215 @@
   line-height: 1.4;
 }
 
+/* Public form: one calm reading flow, with soft grouping instead of a hero layout. */
+.public-survey-shell {
+  --public-bg: #f3f6f5;
+  --public-surface: #ffffff;
+  --public-ink: #172225;
+  --public-muted: #60706e;
+  --public-line: #d8e2df;
+  --public-accent: #087f73;
+  min-height: 100vh;
+  background: var(--public-bg);
+  color: var(--public-ink);
+}
+
+.public-survey-main {
+  display: block;
+  width: min(700px, calc(100% - 32px));
+  padding: 64px 0 80px;
+}
+
+.survey-intro {
+  position: static;
+  margin: 0 auto 24px;
+  max-width: 640px;
+}
+
+.survey-intro .section-label {
+  margin-bottom: 14px;
+  color: var(--public-accent);
+  letter-spacing: .04em;
+  text-transform: none;
+}
+
+.survey-intro h1 {
+  margin-bottom: 12px;
+  color: var(--public-ink);
+  font-size: clamp(2.35rem, 6vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -.06em;
+}
+
+.survey-intro > p:not(.section-label) {
+  max-width: 600px;
+  color: var(--public-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.public-survey-form {
+  gap: 26px;
+  padding: clamp(22px, 4vw, 34px);
+  background: var(--public-surface);
+  border: 1px solid var(--public-line);
+  border-radius: 20px;
+  box-shadow: 0 16px 38px rgba(23, 34, 37, .07);
+}
+
+.survey-field {
+  gap: 9px;
+  color: var(--public-ink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .94rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.survey-field legend {
+  color: var(--public-ink);
+  font-size: .98rem;
+  font-weight: 700;
+}
+
+.survey-field legend span,
+.survey-field > span {
+  color: #c65341;
+}
+
+.survey-field input,
+.survey-field textarea {
+  min-height: 48px;
+  border: 1px solid #cbd8d5;
+  border-radius: 10px;
+  background: #fbfdfc;
+  color: var(--public-ink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 12px 14px;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.survey-field textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.survey-field input::placeholder,
+.survey-field textarea::placeholder {
+  color: #879592;
+}
+
+.survey-field input:focus,
+.survey-field textarea:focus {
+  outline: none;
+  border-color: var(--public-accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(8, 127, 115, .12);
+}
+
+.choice-grid {
+  gap: 10px;
+}
+
+.choice-card {
+  min-height: 54px;
+  border: 1px solid #cbd8d5;
+  border-radius: 12px;
+  background: #fbfdfc;
+  color: var(--public-ink);
+  padding: 14px 15px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .98rem;
+  line-height: 1.35;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.choice-card:hover {
+  border-color: #8bbdb5;
+  background: #f7fbfa;
+  transform: translateY(-1px);
+}
+
+.choice-card:has(input:focus-visible) {
+  border-color: var(--public-accent);
+  box-shadow: 0 0 0 4px rgba(8, 127, 115, .12);
+}
+
+.choice-card input {
+  width: 17px;
+  min-height: 17px;
+  accent-color: var(--public-accent);
+}
+
+.choice-card.selected {
+  border-color: var(--public-accent);
+  background: #e9f6f3;
+  box-shadow: 0 5px 14px rgba(8, 127, 115, .08);
+}
+
+.survey-submit {
+  min-height: 52px;
+  border-radius: 10px;
+  background: var(--public-accent);
+  box-shadow: 0 8px 18px rgba(8, 127, 115, .16);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.survey-submit:hover:not(:disabled) {
+  background: #076d63;
+  box-shadow: 0 10px 22px rgba(8, 127, 115, .2);
+  transform: translateY(-1px);
+}
+
+.survey-submit:focus-visible {
+  outline: 3px solid rgba(8, 127, 115, .24);
+  outline-offset: 3px;
+}
+
+.survey-privacy {
+  margin: -10px 0 0;
+  color: var(--public-muted);
+  font-family: 'DM Mono', monospace;
+  font-size: .68rem;
+  line-height: 1.55;
+}
+
+.public-survey-shell .form-error {
+  border-radius: 10px;
+  background: #fff1ee;
+  color: #9f3f31;
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .public-survey-main {
+    width: min(100% - 28px, 620px);
+    padding: 40px 0 56px;
+  }
+
+  .survey-intro {
+    margin-bottom: 20px;
+  }
+
+  .survey-intro h1 {
+    font-size: clamp(2.2rem, 11vw, 3.1rem);
+  }
+
+  .public-survey-form {
+    gap: 22px;
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .choice-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Admin workspace: quiet surfaces, strong text contrast, and fewer competing boxes. */
 .dashboard-shell {
   --admin-bg: #f4f7f6;
