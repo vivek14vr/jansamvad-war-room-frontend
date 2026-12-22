@@ -60,8 +60,19 @@ const defaultSurveyFields = [
   { key: 'location', label: 'Where is this happening?', type: 'short_text', required: true, order: 3, options: [] },
 ];
 
+function getPublicSurveySlug() {
+  const querySlug = new URLSearchParams(window.location.search).get('survey');
+  const pathMatch = window.location.pathname.match(/^\/survey\/([^/]+)\/?$/);
+  const hashMatch = window.location.hash.match(/^#\/survey\/([^/?]+)/);
+  return querySlug || pathMatch?.[1] || hashMatch?.[1] || '';
+}
+
+function publicSurveyUrl(slug) {
+  return `${window.location.origin}/?survey=${encodeURIComponent(slug)}`;
+}
+
 function App() {
-  const publicSurveyMatch = window.location.pathname.match(/^\/survey\/([^/]+)\/?$/);
+  const publicSurveySlug = getPublicSurveySlug();
   const initialScreen = window.location.pathname === '/dashboard' ? 'dashboard' : window.location.pathname === '/admin/login' ? 'admin-login' : 'home';
   const [screen, setScreen] = useState(initialScreen);
   const [user, setUser] = useState(null);
@@ -120,7 +131,7 @@ function App() {
   };
   const openHome = () => { window.history.pushState({}, '', '/'); setScreen('home'); };
 
-  if (publicSurveyMatch) return <PublicSurvey slug={decodeURIComponent(publicSurveyMatch[1])} />;
+  if (publicSurveySlug) return <PublicSurvey slug={decodeURIComponent(publicSurveySlug)} />;
 
   async function handleAuth(event) {
     event.preventDefault();
@@ -421,7 +432,7 @@ function SurveyWorkspace() {
 
   async function copyLink() {
     if (!selectedSurvey) return;
-    const link = `${window.location.origin}/survey/${selectedSurvey.slug}`;
+    const link = publicSurveyUrl(selectedSurvey.slug);
     try {
       await navigator.clipboard.writeText(link);
       setNotice('Share link copied.');
@@ -511,8 +522,8 @@ function SurveyWorkspace() {
       {!activeSurveys.length ? <div className="collection-empty"><FileImage size={22} /><h2>No published forms yet.</h2><p>Create a form and publish it. Published forms will appear here with their responses.</p><button className="primary-button small" onClick={openNewSurvey}><Plus size={15} /> Create form</button></div> : <>
         <div className="collection-intro"><div><p className="section-label">Published forms</p><h2>Choose a form to view its data.</h2></div><button className="ghost-button" onClick={openNewSurvey}><Plus size={15} /> Create form</button></div>
         <div className="active-form-grid">{activeSurveys.map((item) => <button key={item.id} className={selectedSurvey?.id === item.id ? 'active-form-card selected' : 'active-form-card'} onClick={() => { setSelectedSurveyId(item.id); setFilters((current) => ({ ...current, page: 1 })); }}><span className="active-form-status">Published</span><strong>{item.title}</strong><span>{item.responseCount || 0} responses · {item.location}</span><ArrowUpRight size={16} /></button>)}</div>
-        {selectedSurvey && <div className="collection-detail"><div className="collection-detail-heading"><div><p className="section-label">{selectedSurvey.location}</p><h2>{selectedSurvey.title}</h2><span>{selectedSurvey.responseCount || 0} total responses</span></div><div className="collection-detail-actions"><button className="ghost-button" onClick={openEditSurvey}>Edit form</button><a className="outline-button dark" href={`/survey/${selectedSurvey.slug}`} target="_blank" rel="noreferrer">Open form <ArrowUpRight size={15} /></a></div></div>
-          <div className="collection-share"><div><span>Public form link</span><code>{`${window.location.origin}/survey/${selectedSurvey.slug}`}</code></div><button className="primary-button small" onClick={copyLink}><Link2 size={15} /> {notice === 'Share link copied.' ? 'Copied' : 'Copy link'}</button></div>
+        {selectedSurvey && <div className="collection-detail"><div className="collection-detail-heading"><div><p className="section-label">{selectedSurvey.location}</p><h2>{selectedSurvey.title}</h2><span>{selectedSurvey.responseCount || 0} total responses</span></div><div className="collection-detail-actions"><button className="ghost-button" onClick={openEditSurvey}>Edit form</button><a className="outline-button dark" href={publicSurveyUrl(selectedSurvey.slug)} target="_blank" rel="noreferrer">Open form <ArrowUpRight size={15} /></a></div></div>
+          <div className="collection-share"><div><span>Public form link</span><code>{publicSurveyUrl(selectedSurvey.slug)}</code></div><button className="primary-button small" onClick={copyLink}><Link2 size={15} /> {notice === 'Share link copied.' ? 'Copied' : 'Copy link'}</button></div>
           <div className="submission-toolbar"><label className="submission-search"><Search size={15} /><input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Search responses" /></label><select value={filters.status} onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value, page: 1 }))} aria-label="Filter by response status"><option value="">All statuses</option><option value="new">New</option><option value="reviewed">Reviewed</option><option value="resolved">Resolved</option></select><select value={filters.assignedTo} onChange={(event) => setFilters((current) => ({ ...current, assignedTo: event.target.value, page: 1 }))} aria-label="Filter by assignee"><option value="">All assignees</option><option value="unassigned">Unassigned</option>{members.map((member) => <option value={member.id} key={member.id}>{member.name}</option>)}</select><button className="ghost-button" onClick={downloadCsv}><Download size={15} /> Export CSV</button></div>
           <div className="submission-heading"><div><p className="section-label">Responses</p><h3>{submissionMeta.total} collected</h3></div><span>Page {submissionMeta.page} of {submissionMeta.pages}</span></div>
           <div className="submission-list">
