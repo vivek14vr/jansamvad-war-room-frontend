@@ -76,6 +76,9 @@
   background: var(--admin-bg);
   color: var(--admin-ink);
 }
+.dashboard-shell .section-label,
+.dashboard-shell .active-form-status,
+.dashboard-shell .collection-share span { text-transform: none; letter-spacing: .04em; }
 .dashboard-header { height: 72px; padding: 0 clamp(20px, 5vw, 72px); background: var(--admin-surface); border-bottom: 1px solid var(--admin-line); }
 .dashboard-brand { color: var(--admin-ink) !important; }
 .dashboard-brand i { background: var(--admin-accent) !important; }
