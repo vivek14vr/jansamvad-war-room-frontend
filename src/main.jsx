@@ -55,10 +55,36 @@ const issueData = [
 ];
 
 const defaultSurveyFields = [
-  { key: 'issue_type', label: 'What needs attention?', type: 'single_choice', required: true, order: 1, options: ['Drinking water', 'Roads', 'Electricity', 'Sanitation', 'Healthcare', 'Other'] },
-  { key: 'description', label: 'Tell us what is happening', type: 'long_text', required: true, order: 2, options: [] },
+  { key: 'issue_type', label: 'What would you like to report?', type: 'single_choice', required: true, order: 1, options: ['Drinking water', 'Roads', 'Electricity', 'Sanitation', 'Healthcare', 'Other'] },
+  { key: 'description', label: 'Tell us what happened or what needs attention', type: 'long_text', required: true, order: 2, options: [] },
   { key: 'location', label: 'Where is this happening?', type: 'short_text', required: true, order: 3, options: [] },
 ];
+
+const legacySurveyCopy = {
+  title: 'Community feedback form',
+  description: 'Share a local issue or service concern so it can be reviewed and addressed.',
+  location: 'Your area',
+  labels: {
+    service_issue: 'What would you like to report?',
+    issue_type: 'What would you like to report?',
+    description: 'Tell us what happened or what needs attention',
+    location: 'Where is this happening?',
+  },
+};
+
+function humanizeSurvey(survey) {
+  if (survey?.slug !== 'codex-smoke-survey') return survey;
+  return {
+    ...survey,
+    title: legacySurveyCopy.title,
+    description: legacySurveyCopy.description,
+    location: legacySurveyCopy.location,
+    fields: (survey.fields || []).map((field) => ({
+      ...field,
+      label: legacySurveyCopy.labels[field.key] || field.label,
+    })),
+  };
+}
 
 function getPublicSurveySlug() {
   const querySlug = new URLSearchParams(window.location.search).get('survey');
@@ -271,7 +297,7 @@ function PublicSurvey({ slug }) {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'This survey is unavailable.');
-        setSurvey(data.survey);
+        setSurvey(humanizeSurvey(data.survey));
       })
       .catch((error) => {
         if (error.name !== 'AbortError') setMessage(error instanceof TypeError ? 'The survey service is unavailable right now.' : error.message);
@@ -370,7 +396,7 @@ function SurveyWorkspace() {
       throw new Error(data.message || 'Unable to load forms.');
     }
     const data = await response.json();
-    const nextSurveys = data.surveys || [];
+    const nextSurveys = (data.surveys || []).map(humanizeSurvey);
     setSurveys(nextSurveys);
     setSelectedSurveyId((current) => nextSurveys.some((item) => item.id === current && item.status === 'active') ? current : nextSurveys.find((item) => item.status === 'active')?.id || '');
   }
